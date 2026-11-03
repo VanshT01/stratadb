@@ -1,5 +1,9 @@
 # StrataDB
 
+[![CI](https://github.com/VanshT01/stratadb/actions/workflows/ci.yml/badge.svg)](https://github.com/VanshT01/stratadb/actions/workflows/ci.yml)
+![Java 21+](https://img.shields.io/badge/Java-21%2B-orange)
+![Dependencies: none](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
+
 **A crash-safe LSM-tree key-value storage engine with a Redis-compatible network server, written from scratch in Java 21 with zero runtime dependencies.**
 
 StrataDB implements the same storage architecture used by LevelDB, RocksDB, Cassandra and ScyllaDB (write-ahead log, memtable, SSTables, bloom filters, background compaction). It serves that engine over a multi-reactor NIO server that speaks the Redis wire protocol, so `redis-cli`, `redis-benchmark` and any Redis client library work with it unchanged.
