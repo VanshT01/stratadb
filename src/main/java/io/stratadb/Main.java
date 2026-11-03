@@ -1,6 +1,7 @@
 package io.stratadb;
 
 import io.stratadb.server.StrataServer;
+import io.stratadb.server.WebConsole;
 import io.stratadb.storage.EngineOptions;
 import io.stratadb.storage.LsmEngine;
 
@@ -19,6 +20,7 @@ public final class Main {
 
         String host = "0.0.0.0";
         int port = 6380;
+        int httpPort = -1;
         Path dir = Path.of("data");
         int ioThreads = Runtime.getRuntime().availableProcessors();
         EngineOptions options = EngineOptions.defaults();
@@ -27,6 +29,7 @@ public final class Main {
             switch (args[i]) {
                 case "--host" -> host = args[++i];
                 case "--port" -> port = Integer.parseInt(args[++i]);
+                case "--http-port" -> httpPort = Integer.parseInt(args[++i]);
                 case "--dir" -> dir = Path.of(args[++i]);
                 case "--io-threads" -> ioThreads = Integer.parseInt(args[++i]);
                 case "--memtable-mb" -> options = options.withMemtableFlushBytes(Long.parseLong(args[++i]) << 20);
@@ -56,12 +59,24 @@ public final class Main {
         LsmEngine engine = LsmEngine.open(dir, options);
         StrataServer server = new StrataServer(engine, host, port, ioThreads, 10_000);
         server.start();
+        WebConsole console = null;
+        if (httpPort >= 0) {
+            console = new WebConsole(server, engine, host, httpPort);
+            console.start();
+        }
         System.out.printf("Ready. Data dir: %s. Try: redis-cli -p %d%n", dir.toAbsolutePath(), server.port());
+        if (console != null) {
+            System.out.printf("Web console: http://localhost:%d%n", console.port());
+        }
+        WebConsole webConsole = console;
 
         CountDownLatch stopped = new CountDownLatch(1);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.out.println("Shutting down...");
             try {
+                if (webConsole != null) {
+                    webConsole.close();
+                }
                 server.close();
                 engine.close();
             } catch (Exception e) {
@@ -77,6 +92,7 @@ public final class Main {
                 Usage: java -jar stratadb.jar [options]
                   --host <addr>          bind address (default 0.0.0.0)
                   --port <n>             TCP port (default 6380)
+                  --http-port <n>        also serve the browser console on this port (default: off)
                   --dir <path>           data directory (default ./data)
                   --io-threads <n>       event-loop threads (default: CPU count)
                   --memtable-mb <n>      memtable flush threshold (default 4)

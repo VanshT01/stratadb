@@ -32,6 +32,7 @@ public final class StrataServer implements Closeable {
     private final int ioThreads;
     private final int maxClients;
     private final ServerStats stats = new ServerStats();
+    private final CommandHandler handler;
     private final List<EventLoop> loops = new ArrayList<>();
     private final List<Thread> threads = new ArrayList<>();
     private ServerSocketChannel serverChannel;
@@ -43,6 +44,7 @@ public final class StrataServer implements Closeable {
         this.requestedPort = port;
         this.ioThreads = ioThreads;
         this.maxClients = maxClients;
+        this.handler = new CommandHandler(engine, stats);
     }
 
     public StrataServer(LsmEngine engine, int port) {
@@ -53,7 +55,6 @@ public final class StrataServer implements Closeable {
         serverChannel = ServerSocketChannel.open();
         serverChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
         serverChannel.bind(new InetSocketAddress(host, requestedPort), 1024);
-        CommandHandler handler = new CommandHandler(engine, stats);
         for (int i = 0; i < ioThreads; i++) {
             EventLoop loop = new EventLoop(handler, stats);
             loops.add(loop);
@@ -67,6 +68,10 @@ public final class StrataServer implements Closeable {
     /** The bound port (useful when started on port 0). */
     public int port() {
         return serverChannel.socket().getLocalPort();
+    }
+
+    CommandHandler handler() {
+        return handler;
     }
 
     private void acceptLoop() {

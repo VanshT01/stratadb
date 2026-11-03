@@ -578,6 +578,16 @@ public final class LsmEngine implements Closeable {
         }
     }
 
+    /** File sizes of the live SSTables, newest first. */
+    public List<Long> tableSizes() {
+        stateLock.readLock().lock();
+        try {
+            return tables.stream().map(SSTableReader::fileSize).toList();
+        } finally {
+            stateLock.readLock().unlock();
+        }
+    }
+
     public long diskBytes() {
         stateLock.readLock().lock();
         try {

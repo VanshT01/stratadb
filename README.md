@@ -3,6 +3,7 @@
 [![CI](https://github.com/VanshT01/stratadb/actions/workflows/ci.yml/badge.svg)](https://github.com/VanshT01/stratadb/actions/workflows/ci.yml)
 ![Java 21+](https://img.shields.io/badge/Java-21%2B-orange)
 ![Dependencies: none](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Open%20in-Codespaces-181717?logo=github)](https://codespaces.new/VanshT01/stratadb)
 
 **A crash-safe LSM-tree key-value storage engine with a Redis-compatible network server, written from scratch in Java 21 with zero runtime dependencies.**
 
@@ -19,6 +20,24 @@ OK
 2) "Ada Lovelace"
 ```
 
+## Try it
+
+| Option | What you get |
+|---|---|
+| **Live playground** (link below) | A browser console connected to a running instance, with a live view of the memtable, SSTables, flushes and compactions as you write data. |
+| [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/VanshT01/stratadb) | A full dev environment in the browser with the project built and `redis-cli` installed. Run `java -jar target/stratadb-1.0.0.jar --http-port 8080`. |
+| Locally (JDK 21+) | `./mvnw package -DskipTests && java -jar target/stratadb-1.0.0.jar --http-port 8080`, then open `localhost:8080` or run `redis-cli -p 6380`. |
+
+**Live playground:** _add your Render URL here after deploying_
+
+<details>
+<summary>Deploy your own playground (free, about 2 minutes)</summary>
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/VanshT01/stratadb)
+
+The repo includes a `render.yaml` blueprint and a `Dockerfile`, so Render builds and runs it with no extra setup. The free tier sleeps after 15 minutes idle, so the first visit afterwards takes about 30 seconds to wake. Its disk is also ephemeral, so the demo data resets on restart.
+</details>
+
 ## Highlights
 
 | | |
@@ -28,8 +47,9 @@ OK
 | **Read path** | Bloom filters (MurmurHash64A, double hashing, ~1% false-positive rate), sparse block index with binary search, byte-bounded LRU block cache, and checksum-verified 4 KiB blocks |
 | **Concurrency** | Single-writer and multi-reader design: lock-free memtable reads, a read-write lock held only for layer swaps, write stalls for backpressure, and atomic read-modify-write |
 | **Networking** | Multi-reactor `java.nio` Selector event loops (Netty-style boss/worker), an incremental zero-copy-ish RESP2 parser, pipelining, and output backpressure |
+| **Playground** | A built-in browser console (JDK `HttpServer`, still zero dependencies) that visualizes the memtable and SSTable stack live, with per-IP rate limiting for public hosting |
 | **Compatibility** | 25+ Redis commands: `GET SET(NX/XX/EX/PX/GET/KEEPTTL) DEL EXISTS MGET MSET INCR/DECR[BY] EXPIRE TTL PERSIST KEYS DBSIZE INFO ...` |
-| **Testing** | 51 JUnit 5 tests, including model-based randomized testing against a `TreeMap` across restarts, crash/corruption injection, concurrency stress tests, and end-to-end socket tests |
+| **Testing** | 54 JUnit 5 tests, including model-based randomized testing against a `TreeMap` across restarts, crash/corruption injection, concurrency stress tests, and end-to-end socket tests |
 
 ## Performance
 
@@ -126,7 +146,7 @@ Commands that read and then write a key (`INCR`, `SET NX`, `EXPIRE`, `DEL`) go t
 Requires **JDK 21+**. Maven comes with the project through the wrapper.
 
 ```bash
-./mvnw verify                                   # build and run all 51 tests
+./mvnw verify                                   # build and run all 54 tests
 java -jar target/stratadb-1.0.0.jar --port 6380 --dir ./data
 ```
 
@@ -146,6 +166,7 @@ docker build -t stratadb . && docker run -p 6380:6380 -v stratadb-data:/data str
 ### Server options
 ```
 --port <n>          TCP port (default 6380)
+--http-port <n>     also serve the browser playground on this port
 --dir <path>        data directory (default ./data)
 --io-threads <n>    event-loop threads (default: CPU count)
 --memtable-mb <n>   memtable flush threshold (default 4)
@@ -182,6 +203,7 @@ src/main/java/io/stratadb/
 │   ├── EventLoop.java              Selector loop, pipelining, backpressure
 │   ├── RespReader/RespWriter.java  incremental protocol codec
 │   ├── CommandHandler.java         command implementations
+│   ├── WebConsole.java             browser playground (HTTP + live engine stats)
 │   └── Glob.java                   O(n·m) glob matcher
 ├── client/RespClient.java          minimal blocking client
 └── bench/Benchmark.java            virtual-thread load generator with latency percentiles

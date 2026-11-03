@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrataDB Playground</title>
+<meta name="description" content="Try StrataDB, an LSM-tree key-value store written from scratch in Java, live in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='5' width='24' height='5' rx='1.5' fill='%2334d399'/><rect x='4' y='13' width='18' height='5' rx='1.5' fill='%2360a5fa'/><rect x='4' y='21' width='12' height='5' rx='1.5' fill='%23a78bfa'/></svg>">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #11171f;
+    --panel-2: #161e28;
+    --border: #232e3b;
+    --text: #d7dee8;
+    --muted: #8593a5;
+    --accent: #34d399;
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 40px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { display: grid; gap: 3px; }
+  .logo span { display: block; height: 6px; border-radius: 2px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 640px; line-height: 1.5; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-link { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+  .btn-link:hover { border-color: var(--muted); text-decoration: none; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+  .status { display: flex; align-items: center; gap: 6px; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .status.ok::before { background: var(--accent); }
+  .status.down::before { background: var(--red); }
+
+  #term { height: 460px; overflow-y: auto; padding: 14px 16px; font: 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  #term .cmd { color: var(--text); }
+  #term .cmd b { color: var(--accent); font-weight: 600; }
+  #term .out { color: #b9c4d2; margin-bottom: 10px; }
+  #term .err { color: var(--red); }
+  #term .int { color: var(--blue); }
+  #term .nil { color: var(--muted); }
+  #term .str { color: #fcd34d; }
+  #term .note { color: var(--muted); }
+  .prompt { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding: 12px 16px; background: var(--panel-2); }
+  .prompt label { color: var(--accent); font: 600 13.5px var(--mono); }
+  .prompt input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: 13.5px var(--mono); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--border); }
+  .chip { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font: 12px var(--mono); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .side { display: grid; gap: 18px; align-content: start; }
+  .section { padding: 16px; }
+  .section h3 { margin: 0 0 4px; font-size: 14px; }
+  .section p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .meter { height: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #10b981); transition: width .4s ease; }
+  .meter-label { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--muted); margin-top: 6px; }
+
+  .stack { display: grid; gap: 6px; min-height: 40px; }
+  .table-row { display: grid; grid-template-columns: 70px 1fr 64px; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--muted); }
+  .table-bar { height: 16px; border-radius: 4px; background: var(--blue); opacity: .85; transition: width .4s ease; }
+  .table-row.fresh .table-bar { animation: pop 1s ease; }
+  @keyframes pop { from { background: var(--accent); transform: scaleY(1.3); } }
+  .empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .tile .v { font: 600 18px var(--mono); font-variant-numeric: tabular-nums; }
+  .tile .k { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  @media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button.primary, button.secondary { font: 600 13px var(--sans); padding: 9px 14px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+  button.primary { background: var(--accent); color: #052e1f; }
+  button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  button:disabled { opacity: .5; cursor: wait; }
+
+  .explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+  .explain div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .explain strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 14px; }
+  footer { margin-top: 26px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <span style="width:26px;background:var(--accent)"></span>
+          <span style="width:19px;background:var(--blue)"></span>
+          <span style="width:12px;background:var(--violet)"></span>
+        </div>
+        <h1>StrataDB Playground</h1>
+      </div>
+      <p class="tagline">A crash-safe LSM-tree key-value store with a Redis-compatible server, written from scratch in Java. This page is connected to a live instance, so run real commands and watch the storage engine react.</p>
+    </div>
+    <div class="links">
+      <a class="btn-link" href="https://github.com/VanshT01/stratadb" target="_blank" rel="noopener">Source on GitHub</a>
+      <a class="btn-link" href="https://github.com/VanshT01/stratadb#architecture" target="_blank" rel="noopener">Architecture</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span>strata-cli</span>
+        <span id="status" class="status">connecting</span>
+      </div>
+      <div id="term" aria-live="polite"></div>
+      <form class="prompt" id="form" autocomplete="off">
+        <label for="input">strata&gt;</label>
+        <input id="input" spellcheck="false" placeholder="type a command, e.g. SET user:1 &quot;Ada Lovelace&quot;" autofocus>
+      </form>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="side">
+      <div class="card section">
+        <h3>Memtable</h3>
+        <p>New writes land in an in-memory skip list, backed by a write-ahead log. When it fills, it's frozen and flushed to disk as an immutable SSTable.</p>
+        <div class="meter"><div id="memfill"></div></div>
+        <div class="meter-label"><span id="memused">0 B</span><span id="memlimit">of 1 MB</span></div>
+      </div>
+
+      <div class="card section">
+        <h3>SSTables on disk <span id="tablecount" style="color:var(--muted);font-weight:400"></span></h3>
+        <p>Newest first. Reads check newest to oldest, and bloom filters skip tables that can't hold the key. Similarly sized tables get merged by background compaction.</p>
+        <div class="stack" id="stack"><div class="empty">No SSTables yet. Write a batch of keys to trigger a flush.</div></div>
+        <div class="actions">
+          <button class="primary" id="seed">Write 5,000 keys</button>
+          <button class="secondary" id="compact">Compact now</button>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h3>Engine counters</h3>
+        <div class="tiles">
+          <div class="tile"><div class="v" id="s-writes">0</div><div class="k">writes</div></div>
+          <div class="tile"><div class="v" id="s-reads">0</div><div class="k">reads</div></div>
+          <div class="tile"><div class="v" id="s-flushes">0</div><div class="k">flushes</div></div>
+          <div class="tile"><div class="v" id="s-compactions">0</div><div class="k">compactions</div></div>
+          <div class="tile"><div class="v" id="s-bloom">0</div><div class="k">bloom skips</div></div>
+          <div class="tile"><div class="v" id="s-cache">0%</div><div class="k">cache hit rate</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <div><strong>1 · Write path</strong>Each write is appended to a CRC-checksummed write-ahead log, then inserted into a concurrent skip list. A crash at any moment loses nothing: the log is replayed on restart.</div>
+    <div><strong>2 · Flush</strong>A full memtable is written to disk as a sorted, immutable SSTable with a sparse block index and a bloom filter. Writers keep going on a fresh memtable.</div>
+    <div><strong>3 · Compaction</strong>Background merges of similarly sized tables (a k-way heap merge) drop overwritten values, tombstones and expired keys, keeping reads fast and disk usage bounded.</div>
+    <div><strong>4 · Network</strong>Commands travel over the Redis protocol through multi-reactor NIO event loops. Point <code>redis-cli</code> or any Redis client at a local instance and it just works.</div>
+  </div>
+
+  <footer>
+    Demo instance runs on a free host: data may reset when it restarts, and the first request after it has been idle can take ~30 s while it wakes up.<br>
+    Run it locally: <code>java -jar stratadb.jar --http-port 8080</code>, then open <code>localhost:8080</code> or connect with <code>redis-cli -p 6380</code>.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const term = document.getElementById('term');
+  const input = document.getElementById('input');
+  const statusEl = document.getElementById('status');
+  const history = [];
+  let histIdx = 0;
+
+  const examples = [
+    'SET user:1 "Ada Lovelace"', 'GET user:1', 'INCR page:views', 'SET session:42 token EX 30',
+    'TTL session:42', 'MSET user:2 Grace user:3 Linus', 'RANGE user: user;', 'KEYS user:*',
+    'RANGE demo:item:00100 demo:item:00103', 'DEL user:1', 'DBSIZE', 'INFO'
+  ];
+  const chips = document.getElementById('chips');
+  for (const ex of examples) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = ex;
+    b.addEventListener('click', () => run(ex));
+    chips.appendChild(b);
+  }
+
+  function line(text, cls) {
+    const div = document.createElement('div');
+    div.className = cls;
+    div.textContent = text;
+    term.appendChild(div);
+    term.scrollTop = term.scrollHeight;
+    return div;
+  }
+
+  function classify(out) {
+    if (out.startsWith('(error)')) return 'out err';
+    if (out.startsWith('(integer)')) return 'out int';
+    if (out === '(nil)' || out === '(empty array)') return 'out nil';
+    if (out.startsWith('"')) return 'out str';
+    return 'out';
+  }
+
+  async function run(cmd) {
+    cmd = cmd.trim();
+    if (!cmd) return;
+    history.push(cmd);
+    histIdx = history.length;
+    const c = line('', 'cmd');
+    const b = document.createElement('b');
+    b.textContent = 'strata> ';
+    c.appendChild(b);
+    c.appendChild(document.createTextNode(cmd));
+    if (/^(clear|cls)$/i.test(cmd)) { term.textContent = ''; return; }
+    if (/^help$/i.test(cmd)) { line(helpText, 'out note'); return; }
+    try {
+      const res = await fetch('api/command', { method: 'POST', body: cmd });
+      const text = await res.text();
+      line(text || '(empty)', classify(text));
+      setStatus(true);
+    } catch (e) {
+      line('(error) could not reach the server — it may be waking up, try again in a few seconds', 'out err');
+      setStatus(false);
+    }
+    refresh();
+  }
+
+  const helpText = [
+    'Supported commands (Redis-compatible):',
+    '  strings   GET  SET key value [NX|XX] [GET] [EX s|PX ms|KEEPTTL]  SETNX  MGET  MSET  DEL  EXISTS',
+    '  counters  INCR  DECR  INCRBY  DECRBY',
+    '  expiry    EXPIRE  PEXPIRE  TTL  PTTL  PERSIST',
+    '  keyspace  KEYS pattern  DBSIZE  RANGE start end [LIMIT n]   (ordered scan; - and + mean unbounded)',
+    '  admin     INFO  COMPACT  FLUSHMEM  PING  ECHO',
+    'Console: ↑/↓ history, "clear" to clear the screen.'
+  ].join('\n');
+
+  document.getElementById('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value;
+    input.value = '';
+    run(v);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' && histIdx > 0) { input.value = history[--histIdx]; e.preventDefault(); }
+    if (e.key === 'ArrowDown') {
+      histIdx = Math.min(history.length, histIdx + 1);
+      input.value = history[histIdx] || '';
+      e.preventDefault();
+    }
+  });
+
+  document.getElementById('seed').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    line('… writing 5,000 keys', 'note');
+    try {
+      const res = await fetch('api/seed', { method: 'POST' });
+      line(await res.text(), res.ok ? 'out note' : 'out err');
+    } catch (err) {
+      line('(error) server unreachable', 'out err');
+    }
+    btn.disabled = false;
+    refresh();
+    setTimeout(refresh, 800);
+  });
+  document.getElementById('compact').addEventListener('click', () => {
+    run('COMPACT');
+    setTimeout(refresh, 600);
+    setTimeout(refresh, 1500);
+  });
+
+  const fmtBytes = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+  const fmtNum = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : n.toLocaleString();
+  let lastTables = [];
+
+  function setStatus(ok) {
+    statusEl.textContent = ok ? 'connected' : 'offline';
+    statusEl.className = 'status ' + (ok ? 'ok' : 'down');
+  }
+
+  async function refresh() {
+    let s;
+    try {
+      const res = await fetch('api/stats', { cache: 'no-store' });
+      s = await res.json();
+      setStatus(true);
+    } catch (e) {
+      setStatus(false);
+      return;
+    }
+    const pct = Math.min(100, 100 * s.memtableBytes / s.memtableLimit);
+    document.getElementById('memfill').style.width = pct + '%';
+    document.getElementById('memused').textContent = fmtBytes(s.memtableBytes);
+    document.getElementById('memlimit').textContent = 'of ' + fmtBytes(s.memtableLimit) + ' · flushes when full';
+
+    const stack = document.getElementById('stack');
+    document.getElementById('tablecount').textContent = s.sstables.length ? '(' + s.sstables.length + ')' : '';
+    stack.textContent = '';
+    if (!s.sstables.length) {
+      const d = document.createElement('div');
+      d.className = 'empty';
+      d.textContent = 'No SSTables yet. Write a batch of keys to trigger a flush.';
+      stack.appendChild(d);
+    }
+    const max = Math.max(...s.sstables, 1);
+    const isNew = s.sstables.length > 0 && JSON.stringify(s.sstables) !== JSON.stringify(lastTables);
+    s.sstables.forEach((size, i) => {
+      const row = document.createElement('div');
+      row.className = 'table-row' + (isNew && i === 0 ? ' fresh' : '');
+      const label = document.createElement('span');
+      label.textContent = i === 0 ? 'newest' : i === s.sstables.length - 1 ? 'oldest' : 'L' + i;
+      const barWrap = document.createElement('div');
+      const bar = document.createElement('div');
+      bar.className = 'table-bar';
+      bar.style.width = Math.max(4, 100 * size / max) + '%';
+      bar.style.background = ['var(--blue)', 'var(--violet)', '#38bdf8', '#818cf8'][i % 4];
+      barWrap.appendChild(bar);
+      const sz = document.createElement('span');
+      sz.textContent = fmtBytes(size);
+      sz.style.textAlign = 'right';
+      row.append(label, barWrap, sz);
+      stack.appendChild(row);
+    });
+    lastTables = s.sstables;
+
+    document.getElementById('s-writes').textContent = fmtNum(s.writes);
+    document.getElementById('s-reads').textContent = fmtNum(s.reads);
+    document.getElementById('s-flushes').textContent = fmtNum(s.flushes);
+    document.getElementById('s-compactions').textContent = fmtNum(s.compactions);
+    document.getElementById('s-bloom').textContent = fmtNum(s.bloomSkips);
+    document.getElementById('s-cache').textContent = s.cacheHitRate.toFixed(0) + '%';
+  }
+
+  line('Welcome to StrataDB. Click an example below or type a command. Try "help" for the full list.\n' +
+       'Then press "Write 5,000 keys" a few times and watch memtable flushes and compaction on the right.', 'note');
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# One-click deploy of the browser playground: https://render.com/deploy
+services:
+  - type: web
+    name: stratadb
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

@@ -1,0 +1,14 @@
+{
+  "name": "StrataDB",
+  "image": "mcr.microsoft.com/devcontainers/java:21",
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq redis-tools && ./mvnw -B -q package -DskipTests",
+  "postAttachCommand": "echo 'Start the server:  java -jar target/stratadb-1.0.0.jar --http-port 8080' && echo 'Then connect:      redis-cli -p 6380'",
+  "forwardPorts": [8080, 6380],
+  "portsAttributes": {
+    "8080": { "label": "Playground", "onAutoForward": "openBrowser" },
+    "6380": { "label": "Redis protocol" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["vscjava.vscode-java-pack"] }
+  }
+}
