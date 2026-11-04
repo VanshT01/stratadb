@@ -26,49 +26,76 @@
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .92em; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 40px; }
 
-  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
   .brand { display: flex; align-items: center; gap: 12px; }
   .logo { display: grid; gap: 3px; }
   .logo span { display: block; height: 6px; border-radius: 2px; }
   h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 640px; line-height: 1.5; }
+  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 680px; line-height: 1.5; }
   .links { display: flex; gap: 10px; flex-wrap: wrap; }
   .btn-link { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
   .btn-link:hover { border-color: var(--muted); text-decoration: none; }
+
+  .intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .intro { grid-template-columns: 1fr; } }
+  .intro > div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; font-size: 14px; line-height: 1.6; color: #b9c4d2; }
+  .intro h2 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .intro p { margin: 0; }
+  .intro p + p { margin-top: 8px; }
+  .intro b { color: var(--text); font-weight: 600; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }
+  .steps strong { color: var(--text); }
+  .steps > span { display: flex; align-items: center; gap: 8px; }
+  .steps em { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #052e1f; font: 700 12px var(--sans); flex: none; }
 
   .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
   .dots { display: flex; gap: 6px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
   .status { display: flex; align-items: center; gap: 6px; }
   .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
   .status.ok::before { background: var(--accent); }
   .status.down::before { background: var(--red); }
+  .toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .toggle input { accent-color: var(--accent); margin: 0; }
 
-  #term { height: 460px; overflow-y: auto; padding: 14px 16px; font: 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  #term { height: 420px; overflow-y: auto; padding: 14px 16px; font: 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
   #term .cmd { color: var(--text); }
   #term .cmd b { color: var(--accent); font-weight: 600; }
-  #term .out { color: #b9c4d2; margin-bottom: 10px; }
+  #term .out { color: #b9c4d2; }
   #term .err { color: var(--red); }
   #term .int { color: var(--blue); }
   #term .nil { color: var(--muted); }
   #term .str { color: #fcd34d; }
-  #term .note { color: var(--muted); }
+  #term .note { color: var(--muted); margin-bottom: 10px; }
+  #term .why { font: 13px/1.5 var(--sans); color: #c4b5fd; border-left: 2px solid var(--violet); padding: 2px 0 2px 10px; margin: 4px 0 12px; }
+  #term .out + .cmd { margin-top: 10px; }
   .prompt { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding: 12px 16px; background: var(--panel-2); }
   .prompt label { color: var(--accent); font: 600 13.5px var(--mono); }
   .prompt input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: 13.5px var(--mono); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--border); }
-  .chip { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font: 12px var(--mono); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .examples { border-top: 1px solid var(--border); padding: 14px 16px 16px; }
+  .examples-title { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .group + .group { margin-top: 12px; }
+  .group h4 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+  .ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .ex { text-align: left; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 8px 10px; border-radius: 8px; cursor: pointer; display: grid; gap: 3px; }
+  .ex:hover { border-color: var(--accent); }
+  .ex:hover .ex-cmd { color: var(--accent); }
+  .ex-cmd { font: 12.5px var(--mono); word-break: break-word; }
+  .ex-desc { font: 12px/1.4 var(--sans); color: var(--muted); }
 
   .side { display: grid; gap: 18px; align-content: start; }
   .section { padding: 16px; }
-  .section h3 { margin: 0 0 4px; font-size: 14px; }
+  .section h3 { margin: 0 0 2px; font-size: 14px; }
+  .section .sub { margin: 0 0 8px; font-size: 12px; color: var(--accent); }
   .section p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
   .meter { height: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .meter > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #10b981); transition: width .4s ease; }
@@ -84,18 +111,23 @@
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .tile .v { font: 600 18px var(--mono); font-variant-numeric: tabular-nums; }
-  .tile .k { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .tile .k { color: var(--text); font-size: 12px; margin-top: 2px; }
+  .tile .d { color: var(--muted); font-size: 11px; margin-top: 2px; line-height: 1.35; }
   @media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .hint { margin: 10px 0 0 !important; font-size: 12px !important; }
   button.primary, button.secondary { font: 600 13px var(--sans); padding: 9px 14px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
   button.primary { background: var(--accent); color: #052e1f; }
   button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
   button:disabled { opacity: .5; cursor: wait; }
 
-  .explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+  h2.below { margin: 30px 0 4px; font-size: 18px; }
+  .below-sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   .explain div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
   .explain strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 14px; }
+  .explain small { display: block; margin-top: 8px; font-size: 12px; color: #6b7a8d; }
   footer { margin-top: 26px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.6; }
 </style>
 </head>
@@ -111,7 +143,7 @@
         </div>
         <h1>StrataDB Playground</h1>
       </div>
-      <p class="tagline">A crash-safe LSM-tree key-value store with a Redis-compatible server, written from scratch in Java. This page is connected to a live instance, so run real commands and watch the storage engine react.</p>
+      <p class="tagline">A database built from scratch in Java. This page is connected to a real, running copy of it: type commands, store data, and watch what happens inside.</p>
     </div>
     <div class="links">
       <a class="btn-link" href="https://github.com/VanshT01/stratadb" target="_blank" rel="noopener">Source on GitHub</a>
@@ -119,58 +151,92 @@
     </div>
   </header>
 
+  <section class="intro" aria-label="About StrataDB">
+    <div>
+      <h2>What is it?</h2>
+      <p>A <b>database</b>: the part of an app that remembers things, like your profile, your cart or a like count.</p>
+      <p>StrataDB stores <b>key → value</b> pairs, like a giant dictionary. Save <code>Ada Lovelace</code> under the key <code>user:1</code>, and asking for <code>user:1</code> later gives it back, even after a restart.</p>
+    </div>
+    <div>
+      <h2>What does it resemble?</h2>
+      <p>It speaks the same language as <b>Redis</b>, one of the most widely used databases in the world, so existing Redis tools and apps can connect to it unchanged.</p>
+      <p>Underneath, it stores data on disk using an <b>LSM tree</b>: the same design behind RocksDB (Meta), Cassandra (Apple, Netflix), LevelDB (Google) and ScyllaDB.</p>
+    </div>
+    <div>
+      <h2>Why is it a big deal?</h2>
+      <p>Databases are some of the hardest software to get right. They must be <b>fast</b>, handle <b>many users at once</b>, and <b>never lose data</b>, even if the power cuts mid-write.</p>
+      <p>Every part here, from the file format to the network server, is hand-written with <b>zero libraries</b>. It handles about <b>100,000 operations per second</b> and survives being force-killed.</p>
+    </div>
+  </section>
+
+  <div class="steps" aria-label="Quick start">
+    <strong>Try it in 3 steps:</strong>
+    <span><em>1</em><span>Click an example under the terminal</span></span>
+    <span><em>2</em><span>Read the purple note explaining what happened</span></span>
+    <span><em>3</em><span>Press <strong>Write 5,000 keys</strong> a few times and watch the storage panels</span></span>
+  </div>
+
   <div class="grid">
     <div class="card">
       <div class="card-head">
         <div class="dots"><i></i><i></i><i></i></div>
-        <span>strata-cli</span>
+        <label class="toggle"><input type="checkbox" id="explainToggle" checked> Explain results</label>
         <span id="status" class="status">connecting</span>
       </div>
       <div id="term" aria-live="polite"></div>
       <form class="prompt" id="form" autocomplete="off">
         <label for="input">strata&gt;</label>
-        <input id="input" spellcheck="false" placeholder="type a command, e.g. SET user:1 &quot;Ada Lovelace&quot;" autofocus>
+        <input id="input" spellcheck="false" placeholder="type a command, or &quot;help&quot; for the full list" autofocus>
       </form>
-      <div class="chips" id="chips"></div>
+      <div class="examples">
+        <div class="examples-title">Click any example to run it. Commands aren't case-sensitive, and keys like <code>user:1</code> are just names you make up.</div>
+        <div id="examples"></div>
+      </div>
     </div>
 
     <div class="side">
       <div class="card section">
         <h3>Memtable</h3>
-        <p>New writes land in an in-memory skip list, backed by a write-ahead log. When it fills, it's frozen and flushed to disk as an immutable SSTable.</p>
+        <div class="sub">The in-memory inbox</div>
+        <p>New writes go here first because memory is fast. Each one is also appended to a log file on disk, so nothing is lost in a crash. When this fills up, its contents are saved to disk as a new file below.</p>
         <div class="meter"><div id="memfill"></div></div>
         <div class="meter-label"><span id="memused">0 B</span><span id="memlimit">of 1 MB</span></div>
       </div>
 
       <div class="card section">
         <h3>SSTables on disk <span id="tablecount" style="color:var(--muted);font-weight:400"></span></h3>
-        <p>Newest first. Reads check newest to oldest, and bloom filters skip tables that can't hold the key. Similarly sized tables get merged by background compaction.</p>
-        <div class="stack" id="stack"><div class="empty">No SSTables yet. Write a batch of keys to trigger a flush.</div></div>
+        <div class="sub">Sorted files that never change</div>
+        <p>Each bar is one file, newest on top. To find a key, the engine checks the newest file first. When about 4 similar-sized files pile up, they're merged into one bigger file (<b>compaction</b>), throwing away old and deleted values.</p>
+        <div class="stack" id="stack"><div class="empty">No files yet. Press "Write 5,000 keys" to fill the memtable.</div></div>
         <div class="actions">
           <button class="primary" id="seed">Write 5,000 keys</button>
           <button class="secondary" id="compact">Compact now</button>
         </div>
+        <p class="hint">Each press fills the memtable and adds a new file. After about 4 presses, watch the files merge into one.</p>
       </div>
 
       <div class="card section">
         <h3>Engine counters</h3>
+        <div class="sub">Live stats from inside the engine</div>
         <div class="tiles">
-          <div class="tile"><div class="v" id="s-writes">0</div><div class="k">writes</div></div>
-          <div class="tile"><div class="v" id="s-reads">0</div><div class="k">reads</div></div>
-          <div class="tile"><div class="v" id="s-flushes">0</div><div class="k">flushes</div></div>
-          <div class="tile"><div class="v" id="s-compactions">0</div><div class="k">compactions</div></div>
-          <div class="tile"><div class="v" id="s-bloom">0</div><div class="k">bloom skips</div></div>
-          <div class="tile"><div class="v" id="s-cache">0%</div><div class="k">cache hit rate</div></div>
+          <div class="tile"><div class="v" id="s-writes">0</div><div class="k">writes</div><div class="d">values saved</div></div>
+          <div class="tile"><div class="v" id="s-reads">0</div><div class="k">reads</div><div class="d">lookups done</div></div>
+          <div class="tile"><div class="v" id="s-flushes">0</div><div class="k">flushes</div><div class="d">memtable saved to a file</div></div>
+          <div class="tile"><div class="v" id="s-compactions">0</div><div class="k">compactions</div><div class="d">files merged</div></div>
+          <div class="tile"><div class="v" id="s-bloom">0</div><div class="k">bloom skips</div><div class="d">files skipped without reading</div></div>
+          <div class="tile"><div class="v" id="s-cache">0%</div><div class="k">cache hits</div><div class="d">reads served from memory</div></div>
         </div>
       </div>
     </div>
   </div>
 
+  <h2 class="below">How it works, in four steps</h2>
+  <p class="below-sub">The engineering terms are in small print, if you want to look them up.</p>
   <div class="explain">
-    <div><strong>1 · Write path</strong>Each write is appended to a CRC-checksummed write-ahead log, then inserted into a concurrent skip list. A crash at any moment loses nothing: the log is replayed on restart.</div>
-    <div><strong>2 · Flush</strong>A full memtable is written to disk as a sorted, immutable SSTable with a sparse block index and a bloom filter. Writers keep going on a fresh memtable.</div>
-    <div><strong>3 · Compaction</strong>Background merges of similarly sized tables (a k-way heap merge) drop overwritten values, tombstones and expired keys, keeping reads fast and disk usage bounded.</div>
-    <div><strong>4 · Network</strong>Commands travel over the Redis protocol through multi-reactor NIO event loops. Point <code>redis-cli</code> or any Redis client at a local instance and it just works.</div>
+    <div><strong>1 · Write it down twice</strong>Every write is appended to a log file on disk and also placed in a sorted list in memory. If the machine crashes, the log is replayed on restart, so nothing is lost.<small>Write-ahead log with CRC32C checksums · concurrent skip-list memtable</small></div>
+    <div><strong>2 · Save to a file</strong>When the in-memory list is full, it's written to disk as a sorted file that never changes. New writes carry on in a fresh list without waiting.<small>SSTable flush · sparse block index · bloom filter</small></div>
+    <div><strong>3 · Tidy up in the background</strong>Files of similar size are merged into one, dropping overwritten, deleted and expired values. Reads stay fast and the disk doesn't fill with garbage.<small>Size-tiered compaction · k-way heap merge · tombstones</small></div>
+    <div><strong>4 · Talk to the outside world</strong>Apps send commands over the network in Redis's format. A few threads juggle thousands of connections at once, so <code>redis-cli</code> and any Redis library just work.<small>RESP2 protocol · multi-reactor Java NIO · pipelining</small></div>
   </div>
 
   <footer>
@@ -184,22 +250,59 @@
   const term = document.getElementById('term');
   const input = document.getElementById('input');
   const statusEl = document.getElementById('status');
+  const explainToggle = document.getElementById('explainToggle');
   const history = [];
   let histIdx = 0;
 
   const examples = [
-    'SET user:1 "Ada Lovelace"', 'GET user:1', 'INCR page:views', 'SET session:42 token EX 30',
-    'TTL session:42', 'MSET user:2 Grace user:3 Linus', 'RANGE user: user;', 'KEYS user:*',
-    'RANGE demo:item:00100 demo:item:00103', 'DEL user:1', 'DBSIZE', 'INFO'
+    ['Save and read', [
+      ['SET user:1 "Ada Lovelace"', 'Save a value under the key user:1'],
+      ['GET user:1', 'Read the value back'],
+      ['MSET user:2 Grace user:3 Linus', 'Save several keys at once'],
+      ['DEL user:1', 'Delete a key'],
+    ]],
+    ['Counters', [
+      ['INCR page:views', 'Add 1 to a counter (starts at 0)'],
+      ['INCRBY page:views 10', 'Add 10 to the counter'],
+    ]],
+    ['Keys that expire', [
+      ['SET session:42 token EX 30', 'Save a value that deletes itself in 30 s'],
+      ['TTL session:42', 'Seconds left before it expires'],
+    ]],
+    ['Search', [
+      ['KEYS user:*', 'Find every key starting with user:'],
+      ['RANGE user:1 user:4', 'Keys from user:1 up to user:4, in sorted order'],
+      ['RANGE demo:item:00100 demo:item:00105', 'After "Write 5,000 keys": fetch items 100 to 104'],
+    ]],
+    ['Look inside', [
+      ['DBSIZE', 'Count how many keys are stored'],
+      ['INFO', 'Show detailed engine statistics'],
+    ]],
   ];
-  const chips = document.getElementById('chips');
-  for (const ex of examples) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip';
-    b.textContent = ex;
-    b.addEventListener('click', () => run(ex));
-    chips.appendChild(b);
+  const exRoot = document.getElementById('examples');
+  for (const [title, items] of examples) {
+    const group = document.createElement('div');
+    group.className = 'group';
+    const h = document.createElement('h4');
+    h.textContent = title;
+    const list = document.createElement('div');
+    list.className = 'ex-list';
+    for (const [cmd, desc] of items) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ex';
+      const c = document.createElement('span');
+      c.className = 'ex-cmd';
+      c.textContent = cmd;
+      const d = document.createElement('span');
+      d.className = 'ex-desc';
+      d.textContent = desc;
+      b.append(c, d);
+      b.addEventListener('click', () => run(cmd));
+      list.appendChild(b);
+    }
+    group.append(h, list);
+    exRoot.appendChild(group);
   }
 
   function line(text, cls) {
@@ -219,6 +322,59 @@
     return 'out';
   }
 
+  const tokenize = cmd => [...cmd.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(m => m[1] ?? m[2] ?? m[3]);
+  const intOf = out => { const m = /^\(integer\) (-?\d+)/.exec(out); return m ? Number(m[1]) : null; };
+
+  // Plain-English notes shown under each reply, for visitors who don't know Redis.
+  function explain(cmd, out) {
+    if (out.startsWith('(error)')) {
+      return /unknown command/i.test(out)
+        ? 'That command isn\'t supported. Type "help" to see the full list.'
+        : 'The command was rejected. Check the spelling and the number of words, or type "help".';
+    }
+    const [name = '', ...a] = tokenize(cmd);
+    const n = intOf(out);
+    switch (name.toUpperCase()) {
+      case 'SET': {
+        let s = `Saved "${a[1]}" under the key "${a[0]}". It was written to the on-disk log and the memtable, so it survives a crash.`;
+        const ex = a.findIndex(t => /^(EX|PX)$/i.test(t));
+        if (ex >= 0) s += ` It will delete itself after ${a[ex + 1]} ${/^EX$/i.test(a[ex]) ? 'seconds' : 'milliseconds'}.`;
+        if (out === '(nil)') s = `Nothing was saved: the NX/XX condition wasn't met.`;
+        return s;
+      }
+      case 'SETNX': return n === 1 ? `Saved, because "${a[0]}" didn't exist yet.` : `Not saved: "${a[0]}" already exists. SETNX only writes new keys.`;
+      case 'GET': return out === '(nil)'
+        ? `Nothing is stored under "${a[0]}" (it was never set, was deleted, or expired).`
+        : `Found it. The engine checked memory first, then files on disk from newest to oldest, stopping at the first match.`;
+      case 'MSET': return `Saved ${a.length / 2 | 0} key/value pairs in one go.`;
+      case 'MGET': return 'Looked up several keys at once. (nil) means that key has no value.';
+      case 'DEL': return n > 0
+        ? `Deleted ${n} key${n === 1 ? '' : 's'}. On disk this writes a small "deleted" marker; the old value is cleaned up later during compaction.`
+        : 'Nothing to delete: that key doesn\'t exist.';
+      case 'EXISTS': return `${n} of the keys you asked about exist${n === 1 ? 's' : ''}.`;
+      case 'INCR': case 'DECR': case 'INCRBY': case 'DECRBY':
+        return `The counter "${a[0]}" is now ${n}. Missing keys start at 0. The update is atomic, so two users clicking at the same time never lose a count.`;
+      case 'EXPIRE': case 'PEXPIRE':
+        return n === 1 ? `"${a[0]}" will now delete itself after ${a[1]} ${name.toUpperCase() === 'EXPIRE' ? 'seconds' : 'milliseconds'}.` : `"${a[0]}" doesn't exist, so there's nothing to expire.`;
+      case 'TTL': case 'PTTL':
+        if (n === -2) return `"${a[0]}" doesn't exist (or has already expired).`;
+        if (n === -1) return `"${a[0]}" exists and never expires.`;
+        return `"${a[0]}" will expire in ${n} ${name.toUpperCase() === 'TTL' ? 'seconds' : 'milliseconds'}. Run it again to watch it count down.`;
+      case 'PERSIST': return n === 1 ? `"${a[0]}" will no longer expire.` : 'Nothing changed: the key is missing or had no expiry.';
+      case 'KEYS': return out === '(empty array)' ? 'No keys match that pattern. * means "anything".' : 'These keys match the pattern. * means "anything".';
+      case 'RANGE': return out === '(empty array)'
+        ? 'No keys in that range. The start is included and the end is not.'
+        : 'Keys and values in sorted order, alternating key then value. Because files on disk are kept sorted, this is fast. Plain Redis can\'t do this.';
+      case 'DBSIZE': return `There are ${n} keys stored right now.`;
+      case 'INFO': return 'Raw statistics about the server and the storage engine, in the same format Redis uses.';
+      case 'COMPACT': return 'Started merging all files on disk into one, in the background. Watch the SSTable bars on the right.';
+      case 'FLUSHMEM': return 'Saved the memtable to a new file on disk right now, instead of waiting for it to fill up.';
+      case 'PING': return 'The server is alive and answered.';
+      case 'ECHO': return 'The server repeated your message back.';
+      default: return null;
+    }
+  }
+
   async function run(cmd) {
     cmd = cmd.trim();
     if (!cmd) return;
@@ -235,22 +391,48 @@
       const res = await fetch('api/command', { method: 'POST', body: cmd });
       const text = await res.text();
       line(text || '(empty)', classify(text));
+      const why = explainToggle.checked && explain(cmd, text);
+      if (why) line(why, 'why');
       setStatus(true);
     } catch (e) {
-      line('(error) could not reach the server — it may be waking up, try again in a few seconds', 'out err');
+      line('(error) could not reach the server. It may be waking up; try again in a few seconds.', 'out err');
       setStatus(false);
     }
     refresh();
   }
 
   const helpText = [
-    'Supported commands (Redis-compatible):',
-    '  strings   GET  SET key value [NX|XX] [GET] [EX s|PX ms|KEEPTTL]  SETNX  MGET  MSET  DEL  EXISTS',
-    '  counters  INCR  DECR  INCRBY  DECRBY',
-    '  expiry    EXPIRE  PEXPIRE  TTL  PTTL  PERSIST',
-    '  keyspace  KEYS pattern  DBSIZE  RANGE start end [LIMIT n]   (ordered scan; - and + mean unbounded)',
-    '  admin     INFO  COMPACT  FLUSHMEM  PING  ECHO',
-    'Console: ↑/↓ history, "clear" to clear the screen.'
+    'Commands (words in CAPS are the command, the rest are your keys and values):',
+    '',
+    'Save and read',
+    '  SET key value             save a value          SET user:1 "Ada Lovelace"',
+    '  SET key value EX 30       save for 30 seconds   SET otp 1234 EX 30',
+    '  GET key                   read a value          GET user:1',
+    '  MSET k1 v1 k2 v2          save several          MSET a 1 b 2',
+    '  MGET k1 k2                read several          MGET a b',
+    '  DEL key                   delete                DEL user:1',
+    '  EXISTS key                1 if it exists        EXISTS user:1',
+    '',
+    'Counters',
+    '  INCR / DECR key           add or subtract 1     INCR page:views',
+    '  INCRBY / DECRBY key n     add or subtract n     INCRBY page:views 10',
+    '',
+    'Expiry',
+    '  EXPIRE key seconds        delete after a delay  EXPIRE user:2 60',
+    '  TTL key                   seconds left (-1 = never, -2 = missing)',
+    '  PERSIST key               cancel the expiry',
+    '',
+    'Search',
+    '  KEYS pattern              match names, * = any  KEYS user:*',
+    '  RANGE start end           sorted scan, end excluded; - and + mean no limit',
+    '  DBSIZE                    number of keys',
+    '',
+    'Behind the scenes',
+    '  INFO                      engine statistics',
+    '  FLUSHMEM                  save the memtable to disk now',
+    '  COMPACT                   merge all files on disk',
+    '',
+    'Console: ↑/↓ for history, "clear" to clear the screen.'
   ].join('\n');
 
   document.getElementById('form').addEventListener('submit', e => {
@@ -275,6 +457,9 @@
     try {
       const res = await fetch('api/seed', { method: 'POST' });
       line(await res.text(), res.ok ? 'out note' : 'out err');
+      if (res.ok && explainToggle.checked) {
+        line('That filled the memtable, so it was saved to disk as a new file (a "flush"). Keep pressing: once about 4 files pile up, they merge into one (a "compaction").', 'why');
+      }
     } catch (err) {
       line('(error) server unreachable', 'out err');
     }
@@ -310,7 +495,7 @@
     const pct = Math.min(100, 100 * s.memtableBytes / s.memtableLimit);
     document.getElementById('memfill').style.width = pct + '%';
     document.getElementById('memused').textContent = fmtBytes(s.memtableBytes);
-    document.getElementById('memlimit').textContent = 'of ' + fmtBytes(s.memtableLimit) + ' · flushes when full';
+    document.getElementById('memlimit').textContent = 'of ' + fmtBytes(s.memtableLimit) + ' · saved to disk when full';
 
     const stack = document.getElementById('stack');
     document.getElementById('tablecount').textContent = s.sstables.length ? '(' + s.sstables.length + ')' : '';
@@ -318,7 +503,7 @@
     if (!s.sstables.length) {
       const d = document.createElement('div');
       d.className = 'empty';
-      d.textContent = 'No SSTables yet. Write a batch of keys to trigger a flush.';
+      d.textContent = 'No files yet. Press "Write 5,000 keys" to fill the memtable.';
       stack.appendChild(d);
     }
     const max = Math.max(...s.sstables, 1);
@@ -327,7 +512,7 @@
       const row = document.createElement('div');
       row.className = 'table-row' + (isNew && i === 0 ? ' fresh' : '');
       const label = document.createElement('span');
-      label.textContent = i === 0 ? 'newest' : i === s.sstables.length - 1 ? 'oldest' : 'L' + i;
+      label.textContent = i === 0 ? 'newest' : i === s.sstables.length - 1 ? 'oldest' : 'file ' + (i + 1);
       const barWrap = document.createElement('div');
       const bar = document.createElement('div');
       bar.className = 'table-bar';
@@ -350,8 +535,8 @@
     document.getElementById('s-cache').textContent = s.cacheHitRate.toFixed(0) + '%';
   }
 
-  line('Welcome to StrataDB. Click an example below or type a command. Try "help" for the full list.\n' +
-       'Then press "Write 5,000 keys" a few times and watch memtable flushes and compaction on the right.', 'note');
+  line('Welcome! This is a terminal for talking to the database.\n' +
+       'Click an example below to run it, or type your own command and press Enter. Type "help" to see every command.', 'note');
   refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, 3000);
 })();
