@@ -28,7 +28,7 @@ OK
 | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/VanshT01/stratadb) | A full dev environment in the browser with the project built and `redis-cli` installed. Run `java -jar target/stratadb-1.0.0.jar --http-port 8080`. |
 | Locally (JDK 21+) | `./mvnw package -DskipTests && java -jar target/stratadb-1.0.0.jar --http-port 8080`, then open `localhost:8080` or run `redis-cli -p 6380`. |
 
-**Live playground:** _add your Render URL here after deploying_
+**Live playground:** https://stratadb.onrender.com
 
 <details>
 <summary>Deploy your own playground (free, about 2 minutes)</summary>
